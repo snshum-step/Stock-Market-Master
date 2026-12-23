@@ -41,6 +41,7 @@
       <button data-tab="reading" class="active">Reading</button>
       <button data-tab="hk">港股</button>
       <button data-tab="us">美股</button>
+      <button data-tab="briefing">每日早報</button>
       <button data-tab="tools">工具</button>
     </nav>
   </header>
@@ -77,9 +78,10 @@
           { key: 'us_news_open', label: 'News · 開市' },
           { key: 'us_news_close', label: 'News · 收市' },
           { key: 'us_strategy', label: '策略' },
-          { key: 'us_podcast', label: 'Podcast (每週2-3次)' }
+          { key: 'us_podcast', label: 'Podcast (每週2次)' }
         ]
       },
+      briefing: { title: '每日早報 (按日期排序)', subs: [{ key: 'daily_briefing', label: '每日早報' }] },
       tools: { title: '互動分析工具', subs: [{ key: 'tools', label: '全部工具' }] }
     };
 
