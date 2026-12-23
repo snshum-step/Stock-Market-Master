@@ -1,0 +1,63 @@
+name: Auto Update File Index
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'reading/**'
+      - 'hk-stocks/**'
+      - 'us-stocks/**'
+      - 'tools/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate data.json
+        run: |
+          python3 -c '
+          import os, json
+
+          categories = {
+              "reading_am": "reading/am-invest",
+              "hk_stocks": "hk-stocks",
+              "us_news_open": "us-stocks/news/open",
+              "us_news_close": "us-stocks/news/close",
+              "us_strategy": "us-stocks/strategy",
+              "us_podcast": "us-stocks/podcast",
+              "tools": "tools"
+          }
+
+          allowed_ext = (".pdf", ".html", ".mp3", ".m4a", ".wav")
+          data = {}
+
+          for key, folder in categories.items():
+              os.makedirs(folder, exist_ok=True)
+              files = []
+              for f in os.listdir(folder):
+                  if f.lower().endswith(allowed_ext) and not f.startswith("."):
+                      files.append({
+                          "name": os.path.splitext(f)[0],
+                          "file": f,
+                          "path": f"{folder}/{f}"
+                      })
+              files.sort(key=lambda x: x["file"], reverse=True)
+              data[key] = files
+
+          with open("data.json", "w", encoding="utf-8") as out:
+              json.dump(data, out, ensure_ascii=False, indent=2)
+          '
+
+      - name: Commit updated index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update file index" && git push)
