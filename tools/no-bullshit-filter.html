@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No Bullshit Filter — 深度零廢話 YouTube 重點過濾器</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js CDN for clean PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #020617; /* slate-950 */
+      color: #f1f5f9;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+
+    /* Subtle dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Spinner animation */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Prevent PDF page breaks inside cards */
+    .pdf-no-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Clean white-background PDF export styling */
+    #pdf-export-area {
+      background-color: #ffffff;
+      color: #0f172a;
+      width: 740px;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+    <!-- Header -->
+    <header class="text-center mb-9">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wide uppercase mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Deep Analysis · Zero Fluff
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+        No Bullshit <span class="text-emerald-400">Filter</span>
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        濾走 YouTube 廢話、廣告與灌水內容，直接抽取深度核心重點與數據
+      </p>
+    </header>
+
+    <!-- Input Panel -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl mb-8">
+      <form id="filter-form" class="space-y-5">
+
+        <!-- 1. YouTube URL Input -->
+        <div>
+          <label for="youtube-url" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            YouTube 連結 / URL <span class="text-emerald-400">*</span>
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+              <svg class="w-5 h-5 text-slate-500" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </div>
+            <input
+              type="url"
+              id="youtube-url"
+              placeholder="貼上 YouTube URL（例如 https://www.youtube.com/watch?v=... 或 youtube.com/live/...）"
+              class="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-11 pr-4 py-3.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+              required
+            />
+          </div>
+          <!-- Live Thumbnail Preview -->
+          <div id="live-preview-bar" class="hidden mt-3 flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <img
+              id="live-thumb"
+              src=""
+              alt="YouTube Thumbnail"
+              class="w-24 h-14 object-cover rounded-lg border border-slate-700 shrink-0"
+              onerror="this.src='https://placehold.co/320x180/0f172a/10b981?text=YouTube'"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">已識別影片 ID</div>
+              <div id="live-video-id" class="text-sm font-mono text-slate-200 truncate"></div>
+            </div>
+            <button type="button" id="clear-url-btn" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-slate-800 transition">
+              清除
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Optional Transcript / Notes -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="transcript-input" class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+              字幕 / 文字稿 (Transcript / Notes) <span class="text-slate-500 font-normal normal-case">— 可選，貼上後分析極度精準</span>
+            </label>
+          </div>
+          <textarea
+            id="transcript-input"
+            rows="4"
+            placeholder="如果你手上有條片嘅字幕（Transcript）或筆記，直接貼喺呢度，AI 會連數據、例子同論點邏輯一齊抽晒出嚟..."
+            class="w-full bg-slate-950 border border-slate-700/80 rounded-xl p-3.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition resize-y"
+          ></textarea>
+        </div>
+
+        <!-- 3. Settings Row: Language + Optional API Key -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+          <div class="flex items-center gap-2.5 pt-2">
+            <label for="output-lang" class="text-xs font-medium text-slate-400">輸出語言:</label>
+            <select
+              id="output-lang"
+              class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+            >
+              <option value="yue">廣東話 / 繁體中文 (詳細版)</option>
+              <option value="en">English (Detailed Zero-Fluff)</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            id="toggle-apikey-btn"
+            class="pt-2 text-xs font-medium text-amber-400 hover:text-amber-300 transition flex items-center gap-1.5 self-start sm:self-auto"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            <span id="apikey-status-label">設定 Gemini API Key（可選）</span>
+          </button>
+        </div>
+
+        <!-- Collapsible API Key Input -->
+        <div id="apikey-wrapper" class="hidden bg-slate-950/70 border border-amber-500/20 rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="gemini-api-key" class="text-xs font-bold text-amber-400 uppercase tracking-wider">
+              自訂 Gemini API Key (儲存於瀏覽器 localStorage)
+            </label>
+            <button type="button" id="clear-apikey-btn" class="text-[11px] text-slate-400 hover:text-red-400 transition">
+              清除 Key
+            </button>
+          </div>
+          <div class="flex gap-2">
+            <input
+              type="password"
+              id="gemini-api-key"
+              placeholder="AIzaSy... (留空則使用內建環境 API)"
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+            />
+            <button
+              type="button"
+              id="save-apikey-btn"
+              class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold px-4 py-2 rounded-lg transition"
+            >
+              儲存
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            如果你在本地直接雙擊打開呢個 HTML 檔，可以喺度填入你嘅 Gemini API Key，只會儲存在你嘅瀏覽器入面。
+          </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button
+            type="submit"
+            id="submit-btn"
+            class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-500/20 transition transform active:scale-[0.99] flex items-center justify-center gap-2 text-sm sm:text-base"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+            </svg>
+            濾走廢話並生成詳細重點
+          </button>
+
+          <button
+            type="button"
+            id="demo-btn"
+            class="sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold py-3.5 px-5 rounded-xl transition flex items-center justify-center gap-2 text-sm"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            試玩 Demo 範例
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Status / Message Banner (No alert()) -->
+    <div id="status-box" class="hidden mb-6 rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3">
+      <span id="status-text"></span>
+      <button id="status-close" class="text-xs opacity-75 hover:opacity-100 shrink-0">關閉</button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading-state" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center mb-8">
+      <div class="w-10 h-10 border-4 border-emerald-500/20 border-t-emerald-400 rounded-full spinner mx-auto mb-4"></div>
+      <p class="text-white font-semibold text-base mb-1">正在深度拆解影片內容、數據與論點...</p>
+      <p class="text-slate-400 text-xs">Eliminating sponsors, intros, clickbait & extracting detailed insights</p>
+    </div>
+
+    <!-- Result Output Section -->
+    <main id="result-section" class="hidden space-y-6">
+
+      <!-- Export Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/70 border border-slate-800 rounded-2xl px-4 py-3">
+        <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          深度過濾結果 (Detailed Summary)
+        </h2>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="audio-summary-btn"
+            class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5"
+          >
+            <svg id="audio-btn-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <span id="audio-btn-text">播放語音總結 (Audio Summary)</span>
+          </button>
+
+          <button
+            id="copy-md-btn"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span id="copy-md-text">複製 Markdown</span>
+          </button>
+
+          <button
+            id="download-pdf-btn"
+            class="bg-white hover:bg-slate-100 text-slate-950 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            下載 PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Audio Summary Player Panel -->
+      <div id="audio-player-panel" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="audio-pulse-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">語音總結播放器 · Web Speech API</div>
+              <div id="audio-progress-text" class="text-xs sm:text-sm text-slate-200 truncate">準備就緒</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="audio-play-pause-btn"
+              class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1"
+            >
+              <svg id="player-pp-icon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+              <span id="player-pp-text">暫停</span>
+            </button>
+            <button
+              type="button"
+              id="audio-stop-btn"
+              class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1"
+            >
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h12v12H6z"/>
+              </svg>
+              停止
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <label for="audio-speed-select" class="text-xs font-medium text-slate-400 shrink-0">語速:</label>
+            <select
+              id="audio-speed-select"
+              class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+            >
+              <option value="0.8">0.8x</option>
+              <option value="1.0" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2.0">2.0x</option>
+            </select>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <label for="audio-voice-select" class="text-xs font-medium text-slate-400 shrink-0">語音:</label>
+              <select
+                id="audio-voice-select"
+                class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200 max-w-[240px] truncate focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              ></select>
+            </div>
+            <p class="text-[10px] text-slate-500">預設優先選用「Google 粵語（香港）」（Chrome 瀏覽器支援最佳）</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Source Video Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col sm:flex-row">
+        <div class="sm:w-64 shrink-0 bg-black relative aspect-video sm:aspect-auto">
+          <img
+            id="video-thumbnail"
+            src=""
+            alt="Video Thumbnail"
+            class="w-full h-full object-cover"
+            onerror="this.src='https://placehold.co/640x360/0f172a/10b981?text=YouTube+Video'"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
+            <a
+              id="video-link-overlay"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-semibold text-white bg-black/70 hover:bg-emerald-500 hover:text-slate-950 px-2.5 py-1 rounded-lg backdrop-blur transition"
+            >
+              開啟原片 ↗
+            </a>
+          </div>
+        </div>
+        <div class="p-4 sm:p-5 flex flex-col justify-center min-w-0">
+          <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">YouTube Source</div>
+          <h3 id="video-title-display" class="text-white font-bold text-base sm:text-lg leading-snug mb-1.5 break-words"></h3>
+          <p id="video-url-display" class="text-slate-400 text-xs truncate"></p>
+        </div>
+      </div>
+
+      <!-- TL;DR Card (2-3 Clear Sentences) -->
+      <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 sm:p-6">
+        <div class="text-xs font-extrabold text-emerald-400 uppercase tracking-widest mb-2.5">
+          懶人包 · 核心結論總覽
+        </div>
+        <p id="result-tldr" class="text-slate-100 text-sm sm:text-base font-medium leading-relaxed"></p>
+      </div>
+
+      <!-- Detailed Core Takeaways (Distinct Card per Point) -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest">
+            Detailed Core Takeaways · 深度核心重點拆解
+          </h3>
+          <span id="takeaway-count" class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full"></span>
+        </div>
+        <div id="result-takeaways" class="space-y-4"></div>
+      </section>
+
+      <!-- Skip List (Filtered Fluff) -->
+      <section class="bg-slate-900 border border-red-500/20 rounded-2xl p-5 sm:p-6">
+        <div class="text-xs font-extrabold text-red-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+          </svg>
+          Skip List · 已過濾廢話 / 廣告 / 灌水片段
+        </div>
+        <ul id="result-skiplist" class="space-y-2.5 text-sm text-slate-400 leading-relaxed"></ul>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-600 mt-14 pb-6">
+      No Bullshit Filter · 專為追求高密度資訊而設的 YouTube 過濾器
+    </footer>
+  </div>
+
+  <!-- Hidden Clean White-Background Template for PDF Export -->
+  <div class="hidden">
+    <div id="pdf-export-area" style="padding: 32px;">
+      <!-- PDF Header -->
+      <div style="border-bottom: 3px solid #10b981; padding-bottom: 14px; margin-bottom: 20px;">
+        <div style="font-size: 11px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.08em;">
+          No Bullshit Filter · Detailed Zero-Fluff Report
+        </div>
+        <h1 id="pdf-title" style="font-size: 21px; font-weight: 800; color: #0f172a; margin: 6px 0 6px 0; line-height: 1.3;"></h1>
+        <div style="font-size: 11px; color: #64748b;">
+          <strong>Source:</strong> <span id="pdf-url"></span> &nbsp;|&nbsp; <strong>Export Date:</strong> <span id="pdf-date"></span>
+        </div>
+      </div>
+
+      <!-- PDF TL;DR -->
+      <div class="pdf-no-break" style="background-color: #ecfdf5; border-left: 4px solid #10b981; padding: 14px 16px; border-radius: 6px; margin-bottom: 22px;">
+        <div style="font-size: 11px; font-weight: 800; color: #047857; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px;">
+          TL;DR 核心結論
+        </div>
+        <p id="pdf-tldr" style="font-size: 13px; font-weight: 500; color: #0f172a; margin: 0; line-height: 1.6;"></p>
+      </div>
+
+      <!-- PDF Detailed Takeaways -->
+      <div style="margin-bottom: 22px;">
+        <h2 style="font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          Detailed Core Takeaways · 深度核心重點
+        </h2>
+        <div id="pdf-takeaways"></div>
+      </div>
+
+      <!-- PDF Skip List -->
+      <div class="pdf-no-break" style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px;">
+        <h2 style="font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px 0;">
+          Skip List · 已過濾廢話與廣告
+        </h2>
+        <ul id="pdf-skiplist" style="margin: 0; padding-left: 18px; font-size: 12px; color: #475569; line-height: 1.6;"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- DOM Elements ---
+    const form = document.getElementById('filter-form');
+    const urlInput = document.getElementById('youtube-url');
+    const livePreviewBar = document.getElementById('live-preview-bar');
+    const liveThumb = document.getElementById('live-thumb');
+    const liveVideoId = document.getElementById('live-video-id');
+    const clearUrlBtn = document.getElementById('clear-url-btn');
+    const transcriptInput = document.getElementById('transcript-input');
+    const langSelect = document.getElementById('output-lang');
+
+    const toggleApikeyBtn = document.getElementById('toggle-apikey-btn');
+    const apikeyWrapper = document.getElementById('apikey-wrapper');
+    const apiKeyInput = document.getElementById('gemini-api-key');
+    const saveApikeyBtn = document.getElementById('save-apikey-btn');
+    const clearApikeyBtn = document.getElementById('clear-apikey-btn');
+    const apikeyStatusLabel = document.getElementById('apikey-status-label');
+
+    const submitBtn = document.getElementById('submit-btn');
+    const demoBtn = document.getElementById('demo-btn');
+
+    const statusBox = document.getElementById('status-box');
+    const statusText = document.getElementById('status-text');
+    const statusClose = document.getElementById('status-close');
+    const loadingState = document.getElementById('loading-state');
+    const resultSection = document.getElementById('result-section');
+
+    const videoThumbnail = document.getElementById('video-thumbnail');
+    const videoLinkOverlay = document.getElementById('video-link-overlay');
+    const videoTitleDisplay = document.getElementById('video-title-display');
+    const videoUrlDisplay = document.getElementById('video-url-display');
+    const resultTldr = document.getElementById('result-tldr');
+    const takeawayCount = document.getElementById('takeaway-count');
+    const resultTakeaways = document.getElementById('result-takeaways');
+    const resultSkiplist = document.getElementById('result-skiplist');
+
+    const copyMdBtn = document.getElementById('copy-md-btn');
+    const copyMdText = document.getElementById('copy-md-text');
+    const downloadPdfBtn = document.getElementById('download-pdf-btn');
+
+    // Audio Summary DOM Elements
+    const audioSummaryBtn = document.getElementById('audio-summary-btn');
+    const audioBtnIcon = document.getElementById('audio-btn-icon');
+    const audioBtnText = document.getElementById('audio-btn-text');
+    const audioPlayerPanel = document.getElementById('audio-player-panel');
+    const audioPulseDot = document.getElementById('audio-pulse-dot');
+    const audioProgressText = document.getElementById('audio-progress-text');
+    const audioPlayPauseBtn = document.getElementById('audio-play-pause-btn');
+    const playerPpIcon = document.getElementById('player-pp-icon');
+    const playerPpText = document.getElementById('player-pp-text');
+    const audioStopBtn = document.getElementById('audio-stop-btn');
+    const audioSpeedSelect = document.getElementById('audio-speed-select');
+    const audioVoiceSelect = document.getElementById('audio-voice-select');
+
+    const STORAGE_KEY = 'nbf_gemini_api_key';
+    let currentSummaryData = null;
+
+    // --- Audio Summary State (Web Speech API) ---
+    const synth = window.speechSynthesis || null;
+    let availableVoices = [];
+    let audioQueue = [];
+    let audioCurrentIndex = 0;
+    let audioIsPlaying = false;
+    let audioIsPaused = false;
+
+    function populateVoices() {
+      if (!synth) return;
+      const voices = synth.getVoices() || [];
+      if (!voices.length) return;
+
+      // Filter to Chinese / Cantonese voices if available, otherwise keep all
+      const preferredPool = voices.filter(v => {
+        const lang = (v.lang || '').toLowerCase();
+        const name = (v.name || '');
+        return /^zh/i.test(lang) || /^yue/i.test(lang) || /粵語|cantonese/i.test(name);
+      });
+      availableVoices = preferredPool.length > 0 ? preferredPool : voices;
+
+      // Strict priority order:
+      // 1. Google + (粵語 / Cantonese / zh-HK / yue)
+      // 2. 粵語 / Cantonese / yue
+      // 3. zh-HK
+      // 4. zh-TW
+      // 5. zh-CN / zh
+      // 6. Default
+      const getVoicePriority = (v) => {
+        const name = (v.name || '').toLowerCase();
+        const lang = (v.lang || '').toLowerCase();
+        const isGoogle = name.includes('google');
+        const isCantoneseName = name.includes('粵語') || name.includes('cantonese');
+        const isYue = lang.startsWith('yue');
+        const isZhHK = lang === 'zh-hk' || lang.startsWith('zh-hk');
+
+        if (isGoogle && (isCantoneseName || isZhHK || isYue)) return 1;
+        if (isCantoneseName || isYue) return 2;
+        if (isZhHK) return 3;
+        if (lang.startsWith('zh-tw')) return 4;
+        if (lang.startsWith('zh-cn') || lang.startsWith('zh')) return 5;
+        return 6;
+      };
+
+      availableVoices.sort((a, b) => getVoicePriority(a) - getVoicePriority(b));
+
+      const prevVoiceName = audioVoiceSelect.dataset.selectedName || '';
+      audioVoiceSelect.innerHTML = '';
+      let matchedIndex = 0;
+
+      availableVoices.forEach((voice, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        audioVoiceSelect.appendChild(opt);
+        if (prevVoiceName && voice.name === prevVoiceName) {
+          matchedIndex = idx;
+        }
+      });
+
+      // Automatically pre-select the highest-priority Google Cantonese voice (index 0)
+      // unless the user manually picked a specific voice that is still present.
+      audioVoiceSelect.value = String(prevVoiceName ? matchedIndex : 0);
+    }
+
+    if (synth) {
+      populateVoices();
+      if (typeof synth.onvoiceschanged !== 'undefined') {
+        synth.onvoiceschanged = populateVoices;
+      }
+    }
+
+    function updateAudioUI(state, labelText) {
+      if (labelText) {
+        audioProgressText.textContent = labelText;
+      }
+      if (state === 'playing') {
+        audioPlayerPanel.classList.remove('hidden');
+        audioPulseDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        audioBtnIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        audioBtnText.textContent = '暫停語音總結';
+        playerPpIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+        playerPpText.textContent = '暫停';
+      } else if (state === 'paused') {
+        audioPlayerPanel.classList.remove('hidden');
+        audioPulseDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        audioBtnIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        audioBtnText.textContent = '繼續語音總結';
+        playerPpIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        playerPpText.textContent = '繼續';
+      } else {
+        audioPulseDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0';
+        audioBtnIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        audioBtnText.textContent = '播放語音總結 (Audio Summary)';
+        playerPpIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        playerPpText.textContent = '播放';
+      }
+    }
+
+    function buildAudioQueue(data) {
+      const queue = [];
+      if (data.tldr) {
+        queue.push({
+          label: '正在朗讀：懶人包',
+          text: `懶人包核心結論。${data.tldr}`
+        });
+      }
+      (data.takeaways || []).forEach((item, idx) => {
+        const cleanTitle = (item.title || '').trim();
+        const cleanContent = (item.content || '').trim();
+        queue.push({
+          label: `正在朗讀：重點 ${idx + 1} / ${(data.takeaways || []).length}`,
+          text: `重點 ${idx + 1}：${cleanTitle}。${cleanContent}`
+        });
+      });
+      return queue;
+    }
+
+    function stopAudioSummary(hidePanel = false) {
+      if (synth) {
+        synth.cancel();
+      }
+      audioIsPlaying = false;
+      audioIsPaused = false;
+      audioCurrentIndex = 0;
+      updateAudioUI('stopped', '已停止播放');
+      if (hidePanel) {
+        audioPlayerPanel.classList.add('hidden');
+      }
+    }
+
+    function speakCurrentSegment() {
+      if (!synth || !audioIsPlaying) return;
+      if (audioCurrentIndex >= audioQueue.length) {
+        audioIsPlaying = false;
+        audioIsPaused = false;
+        audioCurrentIndex = 0;
+        updateAudioUI('stopped', '播放完畢 ✓');
+        return;
+      }
+
+      const segment = audioQueue[audioCurrentIndex];
+      const utterance = new SpeechSynthesisUtterance(segment.text);
+      utterance.rate = parseFloat(audioSpeedSelect.value) || 1.0;
+
+      const selectedVoice = availableVoices[Number(audioVoiceSelect.value)] || availableVoices[0];
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+        utterance.lang = selectedVoice.lang;
+      } else {
+        utterance.lang = langSelect.value === 'en' ? 'en-US' : 'zh-HK';
+      }
+
+      utterance.onstart = () => {
+        updateAudioUI('playing', segment.label);
+      };
+      utterance.onend = () => {
+        if (!audioIsPlaying || audioIsPaused) return;
+        audioCurrentIndex += 1;
+        speakCurrentSegment();
+      };
+      utterance.onerror = () => {
+        if (!audioIsPlaying || audioIsPaused) return;
+        audioCurrentIndex += 1;
+        speakCurrentSegment();
+      };
+
+      updateAudioUI('playing', segment.label);
+      synth.speak(utterance);
+    }
+
+    function toggleAudioSummary() {
+      if (!synth) {
+        showStatus('你嘅瀏覽器唔支援 Web Speech API 語音朗讀功能。', 'error');
+        return;
+      }
+      if (!currentSummaryData) return;
+
+      if (audioIsPlaying && !audioIsPaused) {
+        synth.pause();
+        audioIsPaused = true;
+        updateAudioUI('paused', `已暫停：${audioQueue[audioCurrentIndex]?.label || ''}`);
+      } else if (audioIsPlaying && audioIsPaused) {
+        synth.resume();
+        audioIsPaused = false;
+        updateAudioUI('playing', audioQueue[audioCurrentIndex]?.label || '播放中');
+      } else {
+        populateVoices();
+        audioQueue = buildAudioQueue(currentSummaryData);
+        if (!audioQueue.length) return;
+        audioCurrentIndex = 0;
+        audioIsPlaying = true;
+        audioIsPaused = false;
+        synth.cancel();
+        speakCurrentSegment();
+      }
+    }
+
+    audioSummaryBtn.addEventListener('click', toggleAudioSummary);
+    audioPlayPauseBtn.addEventListener('click', toggleAudioSummary);
+    audioStopBtn.addEventListener('click', () => stopAudioSummary(false));
+
+    audioSpeedSelect.addEventListener('change', () => {
+      if (audioIsPlaying && !audioIsPaused && synth) {
+        synth.cancel();
+        speakCurrentSegment();
+      }
+    });
+
+    audioVoiceSelect.addEventListener('change', () => {
+      const selected = availableVoices[Number(audioVoiceSelect.value)];
+      if (selected) {
+        audioVoiceSelect.dataset.selectedName = selected.name;
+      }
+      if (audioIsPlaying && !audioIsPaused && synth) {
+        synth.cancel();
+        speakCurrentSegment();
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (synth) synth.cancel();
+    });
+
+    // --- Helper: Status Banner ---
+    function showStatus(message, type = 'info') {
+      statusText.textContent = message;
+      statusBox.className = 'mb-6 rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3';
+      if (type === 'error') {
+        statusBox.classList.add('bg-red-500/10', 'border-red-500/30', 'text-red-300');
+      } else if (type === 'success') {
+        statusBox.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-300');
+      } else {
+        statusBox.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-300');
+      }
+      statusBox.classList.remove('hidden');
+    }
+
+    statusClose.addEventListener('click', () => statusBox.classList.add('hidden'));
+
+    // --- Helper: HTML Escaping ---
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- LocalStorage API Key Management ---
+    function refreshApiKeyLabel() {
+      const saved = localStorage.getItem(STORAGE_KEY) || '';
+      if (saved) {
+        apiKeyInput.value = saved;
+        apikeyStatusLabel.textContent = '已儲存自訂 Gemini API Key ✓';
+      } else {
+        apikeyStatusLabel.textContent = '設定 Gemini API Key（可選）';
+      }
+    }
+    refreshApiKeyLabel();
+
+    toggleApikeyBtn.addEventListener('click', () => {
+      apikeyWrapper.classList.toggle('hidden');
+    });
+
+    saveApikeyBtn.addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        localStorage.removeItem(STORAGE_KEY);
+        showStatus('已清除自訂 API Key，將使用內建環境 API。', 'info');
+      } else {
+        localStorage.setItem(STORAGE_KEY, key);
+        showStatus('Gemini API Key 已安全儲存於此瀏覽器的 localStorage！', 'success');
+      }
+      refreshApiKeyLabel();
+    });
+
+    clearApikeyBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      apiKeyInput.value = '';
+      refreshApiKeyLabel();
+      showStatus('已清除已儲存的 API Key。', 'info');
+    });
+
+    // --- YouTube URL Parsing & Live Thumbnail Preview ---
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/live\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/i);
+      return match ? match[1] : null;
+    }
+
+    function updateLivePreview() {
+      const id = extractYouTubeId(urlInput.value.trim());
+      if (id) {
+        liveThumb.src = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+        liveVideoId.textContent = id;
+        livePreviewBar.classList.remove('hidden');
+      } else {
+        livePreviewBar.classList.add('hidden');
+      }
+    }
+
+    urlInput.addEventListener('input', updateLivePreview);
+    clearUrlBtn.addEventListener('click', () => {
+      urlInput.value = '';
+      livePreviewBar.classList.add('hidden');
+      urlInput.focus();
+    });
+
+    // --- Render Detailed Summary Cards ---
+    function renderSummary(data, videoId, originalUrl) {
+      stopAudioSummary(true);
+      currentSummaryData = { ...data, videoId, originalUrl };
+
+      // Source Card
+      videoThumbnail.src = videoId
+        ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        : 'https://placehold.co/640x360/0f172a/10b981?text=No+Bullshit+Filter';
+      videoLinkOverlay.href = originalUrl || '#';
+      videoTitleDisplay.textContent = data.title || 'YouTube 深度重點分析';
+      videoUrlDisplay.textContent = originalUrl || '';
+
+      // TL;DR
+      resultTldr.textContent = data.tldr;
+
+      // Detailed Takeaway Cards
+      const takeaways = data.takeaways || [];
+      takeawayCount.textContent = `${takeaways.length} 個深度重點`;
+      resultTakeaways.innerHTML = '';
+
+      takeaways.forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = 'bg-slate-900 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-5 sm:p-6 transition shadow-sm';
+        const tsBadge = item.timestamp
+          ? `<span class="inline-flex items-center font-mono text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-md">[${escapeHtml(item.timestamp)}]</span>`
+          : `<span class="inline-flex items-center font-mono text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-0.5 rounded-md">#${index + 1}</span>`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2.5 mb-2.5">
+            ${tsBadge}
+            <h4 class="text-white font-bold text-base sm:text-lg leading-snug">
+              ${escapeHtml(item.title)}
+            </h4>
+          </div>
+          <p class="text-slate-300 text-sm sm:text-[15px] leading-relaxed">
+            ${escapeHtml(item.content)}
+          </p>
+        `;
+        resultTakeaways.appendChild(card);
+      });
+
+      // Skip List
+      resultSkiplist.innerHTML = '';
+      (data.skipList || []).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3';
+        const ts = item.timestamp
+          ? `<span class="shrink-0 mt-0.5 font-mono text-[11px] font-semibold bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded-md">${escapeHtml(item.timestamp)}</span>`
+          : `<span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full bg-red-400"></span>`;
+        li.innerHTML = `${ts}<span>${escapeHtml(item.reason)}</span>`;
+        resultSkiplist.appendChild(li);
+      });
+
+      resultSection.classList.remove('hidden');
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // --- Gemini API Call (Enforces Rich, Detailed Takeaways) ---
+    async function callGeminiFilter(url, transcript, lang) {
+      const userKey = localStorage.getItem(STORAGE_KEY) || '';
+      const apiKey = userKey || ""; // Falls back to Canvas runtime key if empty
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+
+      const langInstruction = lang === 'en'
+        ? 'Respond strictly in clear, rigorous, zero-fluff English.'
+        : 'Respond strictly in crisp, detailed Cantonese / Traditional Chinese (廣東話 / 繁體中文), keeping technical/financial English terms where natural.';
+
+      const promptText = `You are the "No Bullshit Filter" AI. Strip away sponsors, intros, clickbait, anecdotes, and filler from the following YouTube video and extract only pure, high-signal substance.
+
+Video URL: ${url}
+${transcript ? `Transcript / Notes:\n${transcript}` : 'No transcript provided. Analyze based on the video URL context and clearly extract core substantive points.'}
+
+${langInstruction}
+
+Return a valid JSON object matching the schema below. Each takeaway MUST have a clear title and 2-4 substantive sentences with concrete facts, numbers, examples, and reasoning (not a vague 1-liner).`;
+
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: promptText }]
+          }
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              tldr: { type: 'STRING' },
+              takeaways: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    timestamp: { type: 'STRING' },
+                    title: { type: 'STRING' },
+                    content: { type: 'STRING' }
+                  },
+                  required: ['title', 'content']
+                }
+              },
+              skipList: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    timestamp: { type: 'STRING' },
+                    reason: { type: 'STRING' }
+                  },
+                  required: ['reason']
+                }
+              }
+            },
+            required: ['title', 'tldr', 'takeaways', 'skipList']
+          }
+        }
+      };
+
+      // Single request only (no automatic retry loop) to prevent accidental HTTP 429 quota exhaustion
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let detail = '';
+        try {
+          const errJson = await response.json();
+          detail = errJson?.error?.message || '';
+        } catch (_) {
+          // Ignore JSON parse errors on error responses
+        }
+
+        if (response.status === 429) {
+          throw new Error('API 請求次數已達上限 (HTTP 429)，請等 1 分鐘後再試，或檢查 Google AI Studio 配額。');
+        }
+        if (response.status === 403 || response.status === 401) {
+          throw new Error('API Key 權限不足或無效 (HTTP 403/401)，請確認 Google AI Studio Key 是否正確及為 Active 狀態。');
+        }
+        if (response.status === 404) {
+          throw new Error('找不到模型 (HTTP 404)，請確認 gemini-3.5-flash-lite 是否可用。');
+        }
+        throw new Error(`API 請求失敗 (HTTP ${response.status})${detail ? `：${detail}` : ''}`);
+      }
+
+      const result = await response.json();
+      const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) {
+        throw new Error('API 未有回傳內容，請再試一次。');
+      }
+      return JSON.parse(text);
+    }
+
+    // --- Form Submit ---
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawUrl = urlInput.value.trim();
+      const videoId = extractYouTubeId(rawUrl);
+
+      if (!rawUrl || !videoId) {
+        showStatus('請輸入有效的 YouTube 影片連結。', 'error');
+        return;
+      }
+
+      statusBox.classList.add('hidden');
+      resultSection.classList.add('hidden');
+      loadingState.classList.remove('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        const data = await callGeminiFilter(rawUrl, transcriptInput.value.trim(), langSelect.value);
+        renderSummary(data, videoId, rawUrl);
+      } catch (err) {
+        showStatus(
+          err?.message || '無法連線至 Gemini API，請檢查網絡或 API Key。你亦可以先按「試玩 Demo 範例」。',
+          'error'
+        );
+      } finally {
+        loadingState.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    });
+
+    // --- Built-in Detailed Demo ---
+    demoBtn.addEventListener('click', () => {
+      const demoUrl = 'https://www.youtube.com/live/LCkvRPcJNUc';
+      urlInput.value = demoUrl;
+      updateLivePreview();
+      statusBox.classList.add('hidden');
+
+      const demoData = {
+        title: '【開市Talk】港股明年仍捱打 四大負面因素 選收息防守類｜美股仍處逆風 硬件周期見頂｜LYV DIS：洪龍荃（15/12/2026）',
+        tldr: '港股結構性弱勢未改，明年預期繼續在 18,000 至 26,000 點低位區間震盪，策略上應避開電動車與餐飲，只宜部署高息防守股或短線博反彈；美股過去三大升市動力（放水、高盈利、巨額回購）正轉向逆風，AI 硬件周期已經見頂，資金正轉向無法被 AI 取代的「線下體驗式消費」。',
+        takeaways: [
+          {
+            timestamp: '03:54',
+            title: '港股明年仍捱打：四大拖累與結構性困境',
+            content: '內地自房地產爆破後未有推出大規模放水救市，市場不應再對強刺激抱有期望，同時企業面臨補稅等政策變動削弱現金流。加上大多數行業陷入惡性內捲，以及美股近乎 23 小時交易抽走亞洲時段資金，港股成交低迷令機構進出兩難，明年恒指區間預計下移至 18,000 至 26,000 點。'
+          },
+          {
+            timestamp: '13:24',
+            title: '港股板塊選擇：防守收息 vs 堅決避開',
+            content: '中長線只建議選內銀、電信等高息防守股；出海做得好的家電股（如美的）相對可取。必須堅決避開電動車，因為內地車企每年改款升級但價錢持平甚至減價，研發折舊成本極高且難以出現行業整合，加上美國限制出口極難賺錢。'
+          },
+          {
+            timestamp: '37:07',
+            title: '美股轉向逆風：AI 硬件周期見頂',
+            content: '過去支撐美股長牛的三大支柱（QE 放水、最強企業盈利、巨額回購）正在動搖：通脹具粘性令聯儲局難大幅減息，科技巨頭為應付 AI 資本開支亦減少回購甚至發債。Nvidia 如同 AI 央行，一旦上游增長放緩，供應鏈隨時出現砍單與盈利下修風險。'
+          },
+          {
+            timestamp: '43:54',
+            title: '新投資方向：線下體驗式消費（LYV / DIS）',
+            content: 'AI 時代下唯一不會被取代的是實體體驗感（Experience）。Live Nation (LYV) 同時掌握藝人資源、Ticketmaster 售票平台及大型場館，具備極強定價權，門票長年加價（惟須留意美國反壟斷官司）；迪士尼 (DIS) 同樣受惠主題樂園強勁需求。'
+          },
+          {
+            timestamp: '49:58',
+            title: '個股點評：避開快手百度，首選亞朵 (ATAT)',
+            content: '快手被抖音全面壓制難以突圍；百度錯失多個互聯網與 AI 浪潮且內部缺乏統一方向，兩者長線均無投資價值。中概股首選亞朵 (ATAT)，憑藉獨特體驗感及零售業務（如枕頭）跑出，內地市佔率僅約 3-4%，仍有龐大增長空間。'
+          }
+        ],
+        skipList: [
+          { timestamp: '00:00 - 01:22', reason: '開場寒暄、聖誕假期閒聊及讀出即市報價。' },
+          { timestamp: '05:28 - 07:55', reason: '嘉賓分享廣州糖水舖生意及帶家人去上海外灘食飯的個人經歷。' },
+          { timestamp: '28:39 - 31:35', reason: '泡泡瑪特 (Pop Mart) 舊年炒作歷史回顧。' },
+          { timestamp: '31:39 - 36:40', reason: '投行運作模式及分析員因利益衝突不敢出「沽售」報告的行業八卦。' },
+          { timestamp: '53:29 - 54:12', reason: '節目結尾閒聊及交接下一節主持。' }
+        ]
+      };
+
+      renderSummary(demoData, 'LCkvRPcJNUc', demoUrl);
+      showStatus('已載入 Demo 範例，你可以試玩語音總結、複製 Markdown 或下載 PDF！', 'success');
+    });
+
+    // --- Copy as Markdown ---
+    copyMdBtn.addEventListener('click', () => {
+      if (!currentSummaryData) return;
+      const d = currentSummaryData;
+      const lines = [
+        `# ${d.title}`,
+        `Source: ${d.originalUrl}`,
+        '',
+        '## 懶人包 · 核心結論總覽',
+        d.tldr,
+        '',
+        '## Detailed Core Takeaways',
+        ...(d.takeaways || []).map(t => `- **[${t.timestamp || '重點'}] ${t.title}**：${t.content}`),
+        '',
+        '## Skip List',
+        ...(d.skipList || []).map(s => `- ${s.timestamp ? `\`${s.timestamp}\` ` : ''}${s.reason}`)
+      ];
+      const md = lines.join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = md;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        copyMdText.textContent = '已複製 ✓';
+        setTimeout(() => { copyMdText.textContent = '複製 Markdown'; }, 2000);
+      } catch (_) {
+        showStatus('複製失敗，請手動選取內容複製。', 'error');
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    });
+
+    // --- Download Clean White-Background PDF ---
+    downloadPdfBtn.addEventListener('click', () => {
+      if (!currentSummaryData) return;
+      const d = currentSummaryData;
+
+      document.getElementById('pdf-title').textContent = d.title || 'No Bullshit Filter Report';
+      document.getElementById('pdf-url').textContent = d.originalUrl || '';
+      document.getElementById('pdf-date').textContent = new Date().toLocaleDateString('zh-HK');
+      document.getElementById('pdf-tldr').textContent = d.tldr || '';
+
+      const pdfTakeaways = document.getElementById('pdf-takeaways');
+      pdfTakeaways.innerHTML = '';
+      (d.takeaways || []).forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'pdf-no-break';
+        div.style.cssText = 'border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: #f8fafc;';
+        div.innerHTML = `
+          <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
+            <span style="color: #059669; font-family: monospace; margin-right: 6px;">[${escapeHtml(item.timestamp || `#${idx + 1}`)}]</span>
+            ${escapeHtml(item.title)}
+          </div>
+          <p style="font-size: 12px; color: #334155; margin: 0; line-height: 1.6;">${escapeHtml(item.content)}</p>
+        `;
+        pdfTakeaways.appendChild(div);
+      });
+
+      const pdfSkiplist = document.getElementById('pdf-skiplist');
+      pdfSkiplist.innerHTML = '';
+      (d.skipList || []).forEach(item => {
+        const li = document.createElement('li');
+        li.style.marginBottom = '4px';
+        li.textContent = `${item.timestamp ? `[${item.timestamp}] ` : ''}${item.reason}`;
+        pdfSkiplist.appendChild(li);
+      });
+
+      const exportEl = document.getElementById('pdf-export-area');
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `NoBullshitFilter_${d.videoId || 'summary'}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      exportEl.parentElement.classList.remove('hidden');
+      html2pdf().set(opt).from(exportEl).save().finally(() => {
+        exportEl.parentElement.classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
