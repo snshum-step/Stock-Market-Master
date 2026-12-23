@@ -16,7 +16,13 @@
     }
   ],
   "us_news_open": [],
-  "us_news_close": [],
+  "us_news_close": [
+    {
+      "name": "2026-12-23-美股收市報告",
+      "file": "2026-12-23-美股收市報告.html",
+      "path": "us-stocks/news/close/2026-12-23-美股收市報告.html"
+    }
+  ],
   "us_strategy": [],
   "us_podcast": [],
   "tools": [
@@ -30,5 +36,6 @@
       "file": "market-gps.html",
       "path": "tools/market-gps.html"
     }
-  ]
+  ],
+  "daily_briefing": []
 }
