@@ -1,14 +1,6 @@
 {
   "reading_am": [],
-  "hk_news_open": [],
-  "hk_news_close": [],
-  "hk_strategy": [
-    {
-      "name": "2026-12-23 港股策略｜恆指波浪理論＋成交量一週推演",
-      "file": "2026-12-23-港股策略.html",
-      "path": "hk-stocks/strategy/2026-12-23-港股策略.html"
-    }
-  ],
+  "hk_stocks": [],
   "us_news_open": [],
   "us_news_close": [],
   "us_strategy": [],
