@@ -5,80 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2026-12-23 港股策略｜恆指波浪理論＋成交量一週推演</title>
 <style>
-  :root{color-scheme:light;--ink:#17202a;--muted:#5d6d7e;--line:#d5dbdb;--bg:#fff;--soft:#f4f6f7;--up:#12805c;--down:#c0392b;--accent:#1a5276}
-  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
-  main{max-width:920px;margin:0 auto;padding:28px 20px 48px} h1{font-size:1.7rem;line-height:1.3;margin:0 0 8px} h2{font-size:1.2rem;margin:30px 0 10px;color:var(--accent)} .meta{color:var(--muted);font-size:.95rem} .notice{background:#fef9e7;border:1px solid #f5cba7;border-radius:10px;padding:12px 16px;margin:18px 0}
-  .up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}
-  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem} th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top} th{background:var(--soft)} .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .ladder{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:12px 0}.level{display:flex;justify-content:space-between;gap:16px;padding:9px 14px;border-bottom:1px solid var(--line)}.level:last-child{border-bottom:0}.level b{font-variant-numeric:tabular-nums}.res{background:#fdf2f2}.sup{background:#eefaf4}.now{background:#eaf2f8;font-weight:700}
-  ul{padding-left:1.3em} .src{color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:34px;padding-top:14px}
-  @media(max-width:640px){main{padding:20px 14px 36px}h1{font-size:1.4rem}table{font-size:.86rem}th,td{padding:6px}}
+:root{color-scheme:light dark;--bg:#f4f1e8;--card:#fbf9f3;--ink:#26221a;--muted:#6f675a;--line:#ddd3c0;--accent:#b7791f;--up:#12805c;--down:#c0392b;--soft:#efe8d8}
+@media(prefers-color-scheme:dark){:root{--bg:#101418;--card:#171c22;--ink:#ece7dc;--muted:#a89f91;--line:#333a44;--accent:#e8b34b;--up:#2fbf8f;--down:#ff7a6b;--soft:#1e242c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang HK","Microsoft JhengHei",-apple-system,sans-serif;line-height:1.65;font-variant-numeric:tabular-nums}
+main{max-width:56rem;margin:0 auto;padding:28px 18px 48px}.eyebrow{color:var(--accent);font-weight:700;font-size:.9rem;letter-spacing:.04em}h1{font-size:2rem;line-height:1.25;margin:6px 0 8px}h2{font-size:1.25rem;margin:0 0 12px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pill{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.9rem}.pill b{color:var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stat small{color:var(--muted);display:block}.stat strong{font-size:1.45rem}
+.up{color:var(--up);font-weight:700}.down{color:var(--down);font-weight:700}.amber{color:var(--accent);font-weight:700}
+svg{width:100%;height:auto;display:block}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.88rem;color:var(--muted);margin-top:8px}
+.scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.scenario{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.scenario h3{margin:0 0 4px;font-size:1.05rem}.prob{font-size:1.6rem;font-weight:800}.scenario ul{padding-left:1.15em;margin:8px 0}
+.warn{border:1px solid var(--down);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--muted)}.num{text-align:right;white-space:nowrap}
+.rules{list-style:none;padding:0;margin:0}.rules li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding:9px 2px}.badge{background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700;white-space:nowrap}
+a{color:var(--accent);word-break:break-all}footer{color:var(--muted);font-size:.9rem;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:720px){h1{font-size:1.55rem}.scenarios,.strip{grid-template-columns:1fr}table{font-size:.84rem}main{padding:20px 12px 36px}}
 </style>
 </head>
-<body>
-<main>
-  <h1>2026-12-23 港股策略｜恆指波浪理論＋成交量一週推演</h1>
-  <p class="meta">日期：2026年12月23日（香港時間）｜追蹤至2026年12月30日最終檢討</p>
-  <div class="notice">只供技術分析參考，唔係投資建議。操作要按自己持倉同風險承受能力決定。</div>
+<body><main>
+<p class="eyebrow">恆生指數 · 波浪理論＋成交量 · 2026-12-23 定</p>
+<h1>等回調買、近阻力減、穿支持走</h1>
+<p class="sub">2026-12-23 港股策略｜追蹤至 2026-12-30 最終檢討。只供技術分析參考，唔係投資建議。</p>
 
-  <h2>背景</h2>
-  <ul>
-    <li>恆指2026年1月19日高位28,056點，視為牛市二期調整起點。</li>
-    <li>2026年8月4日高位26,187點，跌至12月16日低位21,714點，18週跌4,473點，暫視為調整C浪底。</li>
-    <li>12月23日上午恆指22,707點，屬反彈A浪；成交縮量（12月21日1,796億、12月22日1,698億、12月23日上午1,026億），屬技術性反彈，未放量突破前唔當新升浪。</li>
-  </ul>
+<section class="card"><h2>主記錄安排</h2>
+<p>「港股策略」空間做主記錄，三處共用同一組收市數字同結論。</p>
+<div class="pills"><span class="pill"><b>16:40</b> 策略主記錄更新</span><span class="pill"><b>17:10</b> WhatsApp 追蹤引用</span><span class="pill"><b>17:20</b> 「港股」每日報告引用</span></div>
+<p style="color:var(--muted);font-size:.9rem">網站版為發布時靜態快照，唔會自動同步空間之後嘅追蹤更新。</p></section>
 
-  <h2>關鍵位</h2>
-  <div class="ladder">
-    <div class="level res"><span>真正轉勢確認</span><b>23,600</b></div>
-    <div class="level res"><span>跌浪0.382倍反彈阻力</span><b>23,400</b></div>
-    <div class="level res"><span>50天線阻力</span><b>23,056</b></div>
-    <div class="level res"><span>短線脫險位</span><b>22,800</b></div>
-    <div class="level now"><span>策略起點（12月23日上午）</span><b>22,707</b></div>
-    <div class="level sup"><span>20天線／低吸區上沿</span><b>22,380</b></div>
-    <div class="level sup"><span>10天線／低吸區下沿</span><b>22,216</b></div>
-    <div class="level sup"><span>低吸倉止蝕</span><b>21,900</b></div>
-    <div class="level sup"><span>C浪底，失守代表數浪錯誤</span><b>21,714</b></div>
-  </div>
+<div class="strip">
+<div class="stat"><small>2026-12-23 收市</small><strong>22,593</strong></div>
+<div class="stat"><small>成交額</small><strong>1,826 億</strong></div>
+<div class="stat"><small>最近關鍵位</small><strong>22,800</strong><br><span style="color:var(--muted)">相距 207 點</span></div>
+</div>
 
-  <h2>三個情境同操作</h2>
-  <table>
-    <thead><tr><th>情境</th><th>機會率</th><th>觸發條件</th><th class="num">入場</th><th class="num">止蝕</th><th class="num">目標</th><th class="num">賺／蝕（點）</th><th class="num">盈虧比</th></tr></thead>
-    <tbody>
-      <tr><td>基本：回調低吸</td><td>55%</td><td>回調22,216–22,380守住10／20天線</td><td class="num">22,298</td><td class="num">21,900</td><td class="num">23,056</td><td class="num"><span class="up">+758</span>／<span class="down">-398</span></td><td class="num">1 : 1.9</td></tr>
-      <tr><td>基本延伸</td><td>—</td><td>低吸後升穿23,056企穩</td><td class="num">22,298</td><td class="num">21,900</td><td class="num">23,400</td><td class="num"><span class="up">+1,102</span>／<span class="down">-398</span></td><td class="num">1 : 2.8</td></tr>
-      <tr><td>偏強：放量突破</td><td>25%</td><td>收市企穩23,056，成交高於2,000億</td><td class="num">23,056</td><td class="num">22,950</td><td class="num">23,400</td><td class="num"><span class="up">+344</span>／<span class="down">-106</span></td><td class="num">1 : 3.2</td></tr>
-      <tr><td>偏強延伸</td><td>—</td><td>突破後上試轉勢確認位</td><td class="num">23,056</td><td class="num">22,950</td><td class="num">23,600</td><td class="num"><span class="up">+544</span>／<span class="down">-106</span></td><td class="num">1 : 5.1</td></tr>
-      <tr><td>偏弱：唔買／走貨</td><td>20%</td><td>跌穿22,216兼成交放大</td><td class="num">唔入場</td><td class="num">穿21,714全走</td><td class="num">再試21,714</td><td class="num">避開下跌</td><td class="num">—</td></tr>
-      <tr><td>中間位追升（唔做）</td><td>勝率最低</td><td>22,700–22,800直接追</td><td class="num">22,750</td><td class="num">22,216</td><td class="num">23,056</td><td class="num"><span class="up">+306</span>／<span class="down">-534</span></td><td class="num">1 : 0.57</td></tr>
-    </tbody>
-  </table>
-  <p>期望值粗算（基本＋偏強＋偏弱，以第一目標計）：0.55 × 758 + 0.25 × 344 − 0.20 × 398 ≈ <span class="up">+423點</span>（未計成本，純指數模擬）。</p>
+<section class="card"><h2>關鍵位同波浪推演</h2>
+<svg viewBox="0 0 720 460" role="img" aria-label="恆指關鍵位階梯圖同波浪推演路線">
+<rect x="70" y="200.6" width="430" height="86.4" fill="#c0392b" opacity="0.08"/>
+<rect x="70" y="287" width="430" height="33.7" fill="#12805c" opacity="0.13"/>
+<text x="78" y="222" font-size="12" fill="currentColor" opacity=".65">中間位：唔追</text>
+<text x="78" y="308" font-size="12" fill="currentColor" opacity=".65">低吸區</text>
+<g font-size="13">
+<line x1="70" y1="36" x2="500" y2="36" stroke="#c0392b" stroke-width="1.5"/><text x="510" y="40" fill="currentColor"><tspan font-weight="700">23,600</tspan> 真正轉勢確認</text>
+<line x1="70" y1="77.1" x2="500" y2="77.1" stroke="#c0392b" stroke-width="1.5"/><text x="510" y="81" fill="currentColor"><tspan font-weight="700">23,400</tspan> 0.382 反彈阻力</text>
+<line x1="70" y1="147.9" x2="500" y2="147.9" stroke="#c0392b" stroke-width="1.5"/><text x="510" y="152" fill="currentColor"><tspan font-weight="700">23,056</tspan> 50 天線</text>
+<line x1="70" y1="200.6" x2="500" y2="200.6" stroke="#c0392b" stroke-width="1.5"/><text x="510" y="205" fill="currentColor"><tspan font-weight="700">22,800</tspan> 短線脫險位</text>
+<line x1="70" y1="287" x2="500" y2="287" stroke="#12805c" stroke-width="1.5"/><text x="510" y="291" fill="currentColor"><tspan font-weight="700">22,380</tspan> 20 天線</text>
+<line x1="70" y1="320.7" x2="500" y2="320.7" stroke="#12805c" stroke-width="1.5"/><text x="510" y="325" fill="currentColor"><tspan font-weight="700">22,216</tspan> 10 天線</text>
+<line x1="70" y1="385.7" x2="500" y2="385.7" stroke="#12805c" stroke-width="1.5" stroke-dasharray="6 5"/><text x="510" y="390" fill="currentColor"><tspan font-weight="700">21,900</tspan> 止蝕位</text>
+<line x1="70" y1="424" x2="500" y2="424" stroke="#12805c" stroke-width="1.5"/><text x="510" y="428" fill="currentColor"><tspan font-weight="700">21,714</tspan> C 浪底</text>
+</g>
+<polyline points="90,90 150,180 205,424 285,219.7" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<text x="118" y="150" font-size="12" fill="currentColor">C 浪下跌</text>
+<text x="228" y="330" font-size="12" fill="currentColor">A 浪反彈</text>
+<circle cx="285" cy="219.7" r="5" fill="#b7791f"/>
+<text x="292" y="212" font-size="12" fill="currentColor">起點 22,707（上午）</text>
+<polyline points="285,219.7 345,303 415,180 480,147.9" fill="none" stroke="#b7791f" stroke-width="2.5" stroke-dasharray="7 5"/>
+<polyline points="285,219.7 360,160 435,95 480,62" fill="none" stroke="#12805c" stroke-width="2.5" stroke-dasharray="7 5"/>
+<polyline points="285,219.7 355,335 425,410 480,424" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="7 5"/>
+</svg>
+<div class="legend"><span><span class="amber">- -</span> 基本 55%</span><span><span class="up">- -</span> 偏強 25%（升）</span><span><span class="down">- -</span> 偏弱 20%（跌）</span><span>升跌顏色：<span class="up">綠升</span>、<span class="down">紅跌</span></span></div>
+</section>
 
-  <h2>操作紀律</h2>
-  <ul>
-    <li>22,700附近唔追：上望阻力近、下望支持遠，風險回報差。</li>
-    <li>回調22,216–22,380分注低吸，止蝕21,900。</li>
-    <li>升穿23,056兼成交放大到2,000億以上、收市企穩，先追突破。</li>
-    <li>23,400–23,600減磅食糊。</li>
-    <li>跌穿22,216兼放量停低吸；穿21,714全走，重新數浪。</li>
-    <li>假期前後只用平時一半倉位；單筆最大虧損唔超過總資金1%–2%。</li>
-  </ul>
+<section class="card"><h2>策略總覽</h2>
+<p>恆指由 2026 年 1 月 19 日高位 28,056 點見頂後進入牛市二期調整；8 月 4 日高位 26,187 點跌至 12 月 16 日低位 21,714 點，18 週跌 4,473 點，暫視為調整 C 浪底。</p>
+<p>12 月 23 日上午恆指 22,707 點，屬反彈 A 浪。成交逐步縮量（12 月 21 日 1,796 億、12 月 22 日 1,698 億、12 月 23 日上午 1,026 億），反映沽壓收斂加維穩買盤，屬技術性反彈，唔係大資金積極入市嘅新升浪。</p>
+<p>未來一週最大勝率唔係追升，而係等回調買、近阻力減、穿支持走。未放量突破 23,056 之前追貨勝率低；真正轉勢要成交放大兼突破 23,600，或者等調整完成先見明朗升勢。</p></section>
 
-  <h2>預報規則</h2>
-  <ul>
-    <li>22,800：唔追，有貨減一注鎖利潤。</li>
-    <li>23,056：睇成交決定追唔追突破。</li>
-    <li>23,400／23,600：減磅食糊。</li>
-    <li>22,380／22,216：分注低吸。</li>
-    <li>21,900：止蝕走貨。</li>
-    <li>穿21,714：全走，重新評估。</li>
-  </ul>
+<h2 style="margin-top:26px">三個情境同操作</h2>
+<div class="scenarios">
+<article class="scenario"><h3>基本：回調低吸</h3><div class="prob amber">55%</div><p>22,200–23,100 區間上落，先上試 23,056，成交唔放大就回落整固。</p><ul><li>入場：22,216–22,380 分注</li><li>止蝕：21,900</li><li>目標：23,056，再上 23,400</li></ul></article>
+<article class="scenario"><h3>偏強：放量突破</h3><div class="prob up">25%</div><p>成交放大到 2,000 億以上，收市企穩 23,056，C 浪延伸。</p><ul><li>入場：23,056 確認後</li><li>止蝕：22,950</li><li>目標：23,400–23,600 減磅</li></ul></article>
+<article class="scenario"><h3>偏弱：唔買／走貨</h3><div class="prob down">20%</div><p>跌穿 22,216 兼成交放大，B 浪回調加深，再試 21,714。</p><ul><li>唔入場，停低吸</li><li>穿 21,714 全走</li><li>重新數浪</li></ul></article>
+</div>
+<div class="warn"><strong>中間位追升唔做：</strong>22,700–22,800 上望阻力近、下望支持遠，盈虧比只有 1 : 0.57，係勝率最低嘅位置。假期前後只用平時一半倉位，單筆最大虧損唔超過總資金 1%–2%。</div>
 
-  <h2>追蹤同檢討</h2>
-  <p>每個港股交易日收市後核對收市點數、成交額（雙來源確認）、緊貼邊個情境同有冇觸發關鍵位。2026年12月30日做最終檢討：逐項核對三個情境邊個發生、跟住做法用指數計賺定蝕、諗法啱定錯同錯喺邊。</p>
+<section class="card"><h2>盈虧比表</h2>
+<table><thead><tr><th>做法</th><th class="num">入場</th><th class="num">止蝕</th><th class="num">目標</th><th class="num">賺／蝕（點）</th><th class="num">盈虧比</th></tr></thead><tbody>
+<tr><td>基本回調低吸</td><td class="num">22,298</td><td class="num">21,900</td><td class="num">23,056</td><td class="num"><span class="up">+758</span>／<span class="down">-398</span></td><td class="num">1 : 1.9</td></tr>
+<tr><td>基本延伸</td><td class="num">22,298</td><td class="num">21,900</td><td class="num">23,400</td><td class="num"><span class="up">+1,102</span>／<span class="down">-398</span></td><td class="num">1 : 2.8</td></tr>
+<tr><td>偏強放量突破</td><td class="num">23,056</td><td class="num">22,950</td><td class="num">23,400</td><td class="num"><span class="up">+344</span>／<span class="down">-106</span></td><td class="num">1 : 3.2</td></tr>
+<tr><td>偏強延伸</td><td class="num">23,056</td><td class="num">22,950</td><td class="num">23,600</td><td class="num"><span class="up">+544</span>／<span class="down">-106</span></td><td class="num">1 : 5.1</td></tr>
+<tr><td>中間位追升（唔做）</td><td class="num">22,750</td><td class="num">22,216</td><td class="num">23,056</td><td class="num"><span class="up">+306</span>／<span class="down">-534</span></td><td class="num">1 : 0.57</td></tr>
+</tbody></table>
+<p>期望值粗算：0.55 × 758 + 0.25 × 344 − 0.20 × 398 ≈ <span class="up">+423 點</span>（未計成本，純指數模擬）。</p></section>
 
-  <p class="src">資料來源：2026年12月23日上午恆指點數及成交（香港經濟日報 hkej 市場報價）；波浪數法、關鍵位、情境機會率同盈虧比為本策略嘅技術分析推演。升跌顏色：<span class="up">綠色為升</span>、<span class="down">紅色為跌</span>。</p>
-</main>
-</body>
-</html>
+<section class="card"><h2>預報規則：到位做乜</h2><ul class="rules">
+<li><span><b>23,600</b> 真正轉勢確認</span><span>再減磅，底倉跟勢</span></li>
+<li><span><b>23,400</b> 第一目標</span><span>減磅食糊一半</span></li>
+<li><span><b>23,056</b> 50 天線阻力</span><span>成交過 2,000 億兼收市企穩先追</span></li>
+<li><span><b>22,800</b> 短線脫險位 <span class="badge">最近關鍵位</span></span><span>唔追，有貨減一注</span></li>
+<li><span><b>22,380</b> 低吸區上沿</span><span>第一注低吸</span></li>
+<li><span><b>22,216</b> 低吸區下沿</span><span>第二注；放量跌穿停低吸</span></li>
+<li><span><b>21,900</b> 止蝕位</span><span>低吸倉走貨</span></li>
+<li><span><b>21,714</b> C 浪底</span><span>穿咗全走，重新評估</span></li>
+</ul></section>
+
+<section class="card"><h2>每日追蹤記錄（主記錄快照）</h2>
+<p><strong>2026-12-23 收市：22,593 點｜成交 1,826 億元</strong></p>
+<p><strong>情境：</strong>基本 — 收市企喺 22,380 之上但未企穩 23,056，成交 1,826 億元未過 2,000 億元，未符合偏強追突破，亦未跌穿 22,216 轉偏弱。</p>
+<p><strong>觸發：</strong>觸發 22,800 短線脫險位（日內曾升穿、收市回落至其下）：唔追升，有貨減一注；未觸發 23,056 追突破位，亦未到 22,380／22,216 低吸位，下一步等回調分注。</p>
+<p>2026-12-23 恆指收市 22,593 點，成交 1,826 億元，緊貼基本情境，下一步唔追升，等回調至 22,216 至 22,380 低吸區先分注。收市企喺 22,380（20 天線）之上，短線反彈未被破壞，但仍低於 23,056（50 天線），成交亦未過 2,000 億元，未符合偏強情境收市企穩兼放量追突破嘅條件；同時未跌穿 22,216，未轉偏弱。現價屬中間位，按策略唔追升，有貨可趁日內升穿 22,800 減一注，冇貨等回調低吸，止蝕位維持 21,900。只供技術分析參考，唔係投資建議。</p>
+<p><strong>來源：</strong><a href="https://longbridge.com/en/news/309569420">Longbridge</a>；<a href="https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26122300569">群益期貨</a>；<a href="https://global.hk01.com/%E8%B4%A2%E7%BB%8F%E5%BF%AB%E8%A8%8A/60424976/%E5%9C%A3%E8%AF%9E%E5%89%8D%E6%81%92%E6%8C%87%E6%94%B6%E6%B6%A81-6-%E6%9B%BE%E9%A3%99600%E7%82%B9-%E7%A7%91%E6%8A%80%E8%82%A1%E9%A2%86%E8%88%AA-%E8%85%BE%E8%AE%AF%E9%98%BF%E9%87%8C%E9%BD%90%E9%80%A0%E5%A5%BD">香港01</a></p></section>
+
+<section class="card"><h2>12 月 30 日最終檢討</h2>
+<p>未填。2026-12-30 逐項核對：邊個情境發生、跟住做法用指數計賺定蝕、諗法啱定錯、錯喺邊。</p></section>
+
+<footer>資料來源：2026-12-23 上午恆指點數及成交（香港經濟日報 hkej 市場報價）；收市追蹤來源見上。波浪數法、關鍵位、情境機會率同盈虧比為本策略技術分析推演。升跌顏色：<span class="up">綠色為升</span>、<span class="down">紅色為跌</span>。只供技術分析參考，唔係投資建議。</footer>
+</main></body></html>
