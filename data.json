@@ -7,6 +7,11 @@
   "us_podcast": [],
   "tools": [
     {
+      "name": "no-bullshit-filter",
+      "file": "no-bullshit-filter.html",
+      "path": "tools/no-bullshit-filter.html"
+    },
+    {
       "name": "market-gps",
       "file": "market-gps.html",
       "path": "tools/market-gps.html"
