@@ -1,0 +1,15 @@
+{
+  "reading_am": [],
+  "hk_stocks": [],
+  "us_news_open": [],
+  "us_news_close": [],
+  "us_strategy": [],
+  "us_podcast": [],
+  "tools": [
+    {
+      "name": "market-gps",
+      "file": "market-gps.html",
+      "path": "tools/market-gps.html"
+    }
+  ]
+}
