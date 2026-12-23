@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 投資研究與工具站</title>
+  <style>
+    :root { --bg: #f8fafc; --sidebar: #ffffff; --border: #e2e8f0; --primary: #2563eb; --text: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+    header { background: #0f172a; color: #fff; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 56px; flex-shrink: 0; }
+    .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: 0.5px; }
+    nav { display: flex; gap: 8px; }
+    nav button { background: transparent; border: none; color: #cbd5e1; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: 0.2s; }
+    nav button:hover { background: #1e293b; color: #fff; }
+    nav button.active { background: var(--primary); color: #fff; }
+    .sub-nav { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; gap: 8px; flex-shrink: 0; }
+    .sub-nav button { background: #f1f5f9; border: 1px solid transparent; color: var(--text); padding: 5px 12px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; }
+    .sub-nav button.active { background: #dbeafe; color: var(--primary); border-color: #93c5fd; font-weight: 600; }
+    .main { display: flex; flex: 1; overflow: hidden; }
+    .sidebar { width: 300px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+    .sidebar-header { padding: 14px 16px; font-weight: 600; font-size: 0.9rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .file-list { overflow-y: auto; flex: 1; padding: 8px; }
+    .file-item { padding: 10px 12px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; transition: 0.15s; }
+    .file-item:hover { background: #f1f5f9; }
+    .file-item.active { background: #eff6ff; color: var(--primary); font-weight: 600; }
+    .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #e2e8f0; color: #475569; text-transform: uppercase; }
+    .viewer { flex: 1; display: flex; flex-direction: column; background: #fff; position: relative; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .empty-state { margin: auto; text-align: center; color: var(--muted); padding: 20px; }
+    .audio-box { margin: auto; text-align: center; padding: 40px; max-width: 500px; }
+    .audio-box h2 { margin-bottom: 20px; font-size: 1.2rem; }
+    audio { width: 100%; }
+    @media (max-width: 768px) { .main { flex-direction: column; } .sidebar { width: 100%; height: 35vh; border-right: none; border-bottom: 1px solid var(--border); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">MARKET HUB</div>
+    <nav id="main-tabs">
+      <button data-tab="reading" class="active">Reading</button>
+      <button data-tab="hk">港股</button>
+      <button data-tab="us">美股</button>
+      <button data-tab="tools">工具</button>
+    </nav>
+  </header>
+
+  <div class="sub-nav" id="sub-tabs" style="display: none;"></div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-header" id="list-title">AM invest 報告列表</div>
+      <div class="file-list" id="file-list"></div>
+    </aside>
+    <section class="viewer" id="viewer">
+      <div class="empty-state">載入資料中...</div>
+    </section>
+  </div>
+
+  <script>
+    let db = {};
+    let currentKey = 'reading_am';
+
+    const config = {
+      reading: { title: 'AM invest (按日期排序)', subs: [{ key: 'reading_am', label: 'AM invest' }] },
+      hk: { title: '港股研究報告', subs: [{ key: 'hk_stocks', label: '全部報告' }] },
+      us: {
+        title: '美股每日追蹤',
+        subs: [
+          { key: 'us_news_open', label: 'News · 開市' },
+          { key: 'us_news_close', label: 'News · 收市' },
+          { key: 'us_strategy', label: 'Strategy (每日)' },
+          { key: 'us_podcast', label: 'Podcast (每週2-3次)' }
+        ]
+      },
+      tools: { title: '互動分析工具', subs: [{ key: 'tools', label: '全部工具' }] }
+    };
+
+    async function init() {
+      try {
+        const res = await fetch('data.json?t=' + Date.now());
+        if (res.ok) db = await res.json();
+      } catch (e) { console.log('尚未生成 data.json'); }
+      selectMainTab('reading');
+    }
+
+    function selectMainTab(tab) {
+      document.querySelectorAll('#main-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const subNav = document.getElementById('sub-tabs');
+      const subs = config[tab].subs;
+      if (subs.length > 1) {
+        subNav.style.display = 'flex';
+        subNav.innerHTML = subs.map((s, i) => `<button class="${i===0?'active':''}" onclick="selectSubTab('${s.key}', this)">${s.label}</button>`).join('');
+      } else {
+        subNav.style.display = 'none';
+      }
+      document.getElementById('list-title').textContent = config[tab].title;
+      renderList(subs[0].key);
+    }
+
+    function selectSubTab(key, btn) {
+      document.querySelectorAll('#sub-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderList(key);
+    }
+
+    function renderList(key) {
+      currentKey = key;
+      const listEl = document.getElementById('file-list');
+      const items = db[key] || [];
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="padding:16px;color:#94a3b8;font-size:0.85rem;">暫無檔案，等待 AI Agent 上傳...</div>';
+        document.getElementById('viewer').innerHTML = '<div class="empty-state">此分類目前沒有檔案<br><small>AI Agent 上傳檔案後將自動顯示於此</small></div>';
+        return;
+      }
+      listEl.innerHTML = items.map((item, idx) => {
+        const ext = item.file.split('.').pop();
+        return `<div class="file-item ${idx===0?'active':''}" onclick="openFile('${item.path}', '${item.name}', this)">
+                  <span class="badge">${ext}</span>
+                  <span>${item.name}</span>
+                </div>`;
+      }).join('');
+      openFile(items[0].path, items[0].name, listEl.firstChild);
+    }
+
+    function openFile(path, name, el) {
+      document.querySelectorAll('.file-item').forEach(i => i.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const viewer = document.getElementById('viewer');
+      const lower = path.toLowerCase();
+      if (lower.endsWith('.mp3') || lower.endsWith('.m4a') || lower.endsWith('.wav')) {
+        viewer.innerHTML = `<div class="audio-box"><h2>🎧 ${name}</h2><audio controls autoplay src="${path}"></audio></div>`;
+      } else {
+        viewer.innerHTML = `<iframe src="${path}"></iframe>`;
+      }
+    }
+
+    document.querySelectorAll('#main-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => selectMainTab(btn.dataset.tab));
+    });
+
+    init();
+  </script>
+</body>
+</html>
