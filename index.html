@@ -63,7 +63,13 @@
 
     const config = {
       reading: { title: '美股導航 (按日期排序)', subs: [{ key: 'reading_am', label: '美股導航' }] },
-      hk: { title: '港股研究報告', subs: [{ key: 'hk_stocks', label: '全部報告' }] },
+      hk: {
+        title: '港股每日追蹤',
+        subs: [
+          { key: 'hk_news_open', label: 'News · 開市' },
+          { key: 'hk_news_close', label: 'News · 收市' }
+        ]
+      },
       us: {
         title: '美股每日追蹤',
         subs: [
