@@ -104,6 +104,12 @@
       renderList(key);
     }
 
+    // 在這裡自訂左邊清單的顯示名稱（左邊填原本的英文檔名，右邊填你想顯示的名稱）
+    const displayNames = {
+      'no-bullshit-filter': 'YouTube-過濾器',
+      'market-gps': '衝浪彈床-戰術站'
+    };
+
     function renderList(key) {
       currentKey = key;
       const listEl = document.getElementById('file-list');
@@ -115,12 +121,14 @@
       }
       listEl.innerHTML = items.map((item, idx) => {
         const ext = item.file.split('.').pop();
-        return `<div class="file-item ${idx===0?'active':''}" onclick="openFile('${item.path}', '${item.name}', this)">
+        const label = displayNames[item.name] || item.name;
+        return `<div class="file-item ${idx===0?'active':''}" onclick="openFile('${item.path}', '${label}', this)">
                   <span class="badge">${ext}</span>
-                  <span>${item.name}</span>
+                  <span>${label}</span>
                 </div>`;
       }).join('');
-      openFile(items[0].path, items[0].name, listEl.firstChild);
+      const firstLabel = displayNames[items[0].name] || items[0].name;
+      openFile(items[0].path, firstLabel, listEl.firstChild);
     }
 
     function openFile(path, name, el) {
