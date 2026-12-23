@@ -27,7 +27,9 @@ jobs:
 
           categories = {
               "reading_am": "reading/am-invest",
-              "hk_stocks": "hk-stocks",
+              "hk_news_open": "hk-stocks/news/open",
+              "hk_news_close": "hk-stocks/news/close",
+              "hk_strategy": "hk-stocks/strategy",
               "us_news_open": "us-stocks/news/open",
               "us_news_close": "us-stocks/news/close",
               "us_strategy": "us-stocks/strategy",
