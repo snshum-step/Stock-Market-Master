@@ -13,7 +13,13 @@
       "path": "reading/am-invest/2026-12-23-美股導航-美股市況短評.html"
     }
   ],
-  "hk_news_open": [],
+  "hk_news_open": [
+    {
+      "name": "2026-12-24-港股開市前頭條",
+      "file": "2026-12-24-港股開市前頭條.html",
+      "path": "hk-stocks/news/open/2026-12-24-港股開市前頭條.html"
+    }
+  ],
   "hk_news_close": [],
   "hk_strategy": [
     {
