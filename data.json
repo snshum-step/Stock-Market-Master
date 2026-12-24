@@ -48,5 +48,12 @@
       "file": "market-gps.html",
       "path": "tools/market-gps.html"
     }
+  ],
+  "daily_briefing": [
+    {
+      "name": "2026-12-24-每日早報",
+      "file": "2026-12-24-每日早報.html",
+      "path": "briefing/2026-12-24-每日早報.html"
+    }
   ]
 }
