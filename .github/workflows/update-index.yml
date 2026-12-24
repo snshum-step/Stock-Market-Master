@@ -8,6 +8,7 @@ on:
       - 'hk-stocks/**'
       - 'us-stocks/**'
       - 'tools/**'
+      - 'briefing/**'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +35,8 @@ jobs:
               "us_news_close": "us-stocks/news/close",
               "us_strategy": "us-stocks/strategy",
               "us_podcast": "us-stocks/podcast",
-              "tools": "tools"
+              "tools": "tools",
+              "daily_briefing": "briefing"
           }
 
           allowed_ext = (".pdf", ".html", ".mp3", ".m4a", ".wav")
