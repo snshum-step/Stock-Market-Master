@@ -27,7 +27,13 @@
       "path": "hk-stocks/strategy/2026-12-23-港股策略(weekly).html"
     }
   ],
-  "us_news_open": [],
+  "us_news_open": [
+    {
+      "name": "2026-12-24-美股開市前頭條",
+      "file": "2026-12-24-美股開市前頭條.html",
+      "path": "us-stocks/news/open/2026-12-24-美股開市前頭條.html"
+    }
+  ],
   "us_news_close": [
     {
       "name": "2026-12-23-美股收市報告",
