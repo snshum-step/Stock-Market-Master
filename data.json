@@ -47,7 +47,13 @@
     }
   ],
   "us_strategy": [],
-  "us_podcast": [],
+  "us_podcast": [
+    {
+      "name": "2026-12-26-美股投資深入研究-santa-rally-signal",
+      "file": "2026-12-26-美股投資深入研究-santa-rally-signal.html",
+      "path": "us-stocks/podcast/2026-12-26-美股投資深入研究-santa-rally-signal.html"
+    }
+  ],
   "tools": [
     {
       "name": "no-bullshit-filter",
