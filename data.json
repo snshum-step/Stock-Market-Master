@@ -13,6 +13,11 @@
   ],
   "hk_news_open": [
     {
+      "name": "2026-12-28-港股開市前頭條",
+      "file": "2026-12-28-港股開市前頭條.html",
+      "path": "hk-stocks/news/open/2026-12-28-港股開市前頭條.html"
+    },
+    {
       "name": "2026-12-25-港股休市通知",
       "file": "2026-12-25-港股休市通知.html",
       "path": "hk-stocks/news/open/2026-12-25-港股休市通知.html"
