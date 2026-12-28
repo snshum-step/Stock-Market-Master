@@ -396,6 +396,22 @@
         <div id="result-takeaways" class="space-y-4"></div>
       </section>
 
+      <!-- Title vs Content -->
+      <section id="result-titlevscontent-section" class="bg-slate-900 border border-amber-500/20 rounded-2xl p-5 sm:p-6 hidden">
+        <div class="text-xs font-extrabold text-amber-400 uppercase tracking-widest mb-4">
+          Title vs Content · 標題 vs 內容
+        </div>
+        <ul id="result-titlevscontent" class="space-y-2.5 text-sm text-slate-300 leading-relaxed"></ul>
+      </section>
+
+      <!-- Verifiable Claims -->
+      <section id="result-claims-section" class="bg-slate-900 border border-sky-500/20 rounded-2xl p-5 sm:p-6 hidden">
+        <div class="text-xs font-extrabold text-sky-400 uppercase tracking-widest mb-4">
+          Verifiable Claims · 可驗證判斷
+        </div>
+        <ul id="result-claims" class="space-y-2.5 text-sm text-slate-300 leading-relaxed"></ul>
+      </section>
+
       <!-- Skip List (Filtered Fluff) -->
       <section class="bg-slate-900 border border-red-500/20 rounded-2xl p-5 sm:p-6">
         <div class="text-xs font-extrabold text-red-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
@@ -444,6 +460,22 @@
         <div id="pdf-takeaways"></div>
       </div>
 
+      <!-- PDF Title vs Content -->
+      <div id="pdf-titlevscontent-wrap" style="margin-bottom: 22px; display: none;">
+        <h2 style="font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          Title vs Content · 標題 vs 內容
+        </h2>
+        <ul id="pdf-titlevscontent" style="margin: 0; padding-left: 18px; font-size: 12px; color: #334155; line-height: 1.6;"></ul>
+      </div>
+
+      <!-- PDF Verifiable Claims -->
+      <div id="pdf-claims-wrap" style="margin-bottom: 22px; display: none;">
+        <h2 style="font-size: 13px; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          Verifiable Claims · 可驗證判斷
+        </h2>
+        <ul id="pdf-claims" style="margin: 0; padding-left: 18px; font-size: 12px; color: #334155; line-height: 1.6;"></ul>
+      </div>
+
       <!-- PDF Skip List -->
       <div class="pdf-no-break" style="background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 16px;">
         <h2 style="font-size: 12px; font-weight: 800; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px 0;">
@@ -489,6 +521,10 @@
     const takeawayCount = document.getElementById('takeaway-count');
     const resultTakeaways = document.getElementById('result-takeaways');
     const resultSkiplist = document.getElementById('result-skiplist');
+    const resultTitleVsContentSection = document.getElementById('result-titlevscontent-section');
+    const resultTitleVsContent = document.getElementById('result-titlevscontent');
+    const resultClaimsSection = document.getElementById('result-claims-section');
+    const resultClaims = document.getElementById('result-claims');
 
     const copyMdBtn = document.getElementById('copy-md-btn');
     const copyMdText = document.getElementById('copy-md-text');
@@ -624,6 +660,12 @@
         queue.push({
           label: `正在朗讀：重點 ${idx + 1} / ${(data.takeaways || []).length}`,
           text: `重點 ${idx + 1}：${cleanTitle}。${cleanContent}`
+        });
+      });
+      (data.verifiableClaims || []).forEach((item, idx) => {
+        queue.push({
+          label: `正在朗讀：可驗證判斷 ${idx + 1} / ${(data.verifiableClaims || []).length}`,
+          text: `可驗證判斷 ${idx + 1}：${(item.claim || '').trim()}。檢驗方法：${(item.howToVerify || '').trim()}`
         });
       });
       return queue;
@@ -862,6 +904,34 @@
         resultTakeaways.appendChild(card);
       });
 
+      // Title vs Content
+      const titleVsContent = data.titleVsContent || [];
+      resultTitleVsContent.innerHTML = '';
+      titleVsContent.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3';
+        const badge = item.covered
+          ? `<span class="shrink-0 mt-0.5 font-mono text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md">有展開</span>`
+          : `<span class="shrink-0 mt-0.5 font-mono text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-md">只係標題</span>`;
+        li.innerHTML = `${badge}<span><strong class="text-slate-100">${escapeHtml(item.topic || '')}</strong>${item.note ? ` — ${escapeHtml(item.note)}` : ''}</span>`;
+        resultTitleVsContent.appendChild(li);
+      });
+      resultTitleVsContentSection.classList.toggle('hidden', titleVsContent.length === 0);
+
+      // Verifiable Claims
+      const verifiableClaims = data.verifiableClaims || [];
+      resultClaims.innerHTML = '';
+      verifiableClaims.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3';
+        const ts = item.timestamp
+          ? `<span class="shrink-0 mt-0.5 font-mono text-[11px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded-md">${escapeHtml(item.timestamp)}</span>`
+          : `<span class="shrink-0 mt-2 w-1.5 h-1.5 rounded-full bg-sky-400"></span>`;
+        li.innerHTML = `${ts}<span><strong class="text-slate-100">${escapeHtml(item.claim || '')}</strong>${item.howToVerify ? `<br><span class="text-slate-400">點檢驗：${escapeHtml(item.howToVerify)}</span>` : ''}</span>`;
+        resultClaims.appendChild(li);
+      });
+      resultClaimsSection.classList.toggle('hidden', verifiableClaims.length === 0);
+
       // Skip List
       resultSkiplist.innerHTML = '';
       (data.skipList || []).forEach(item => {
@@ -888,14 +958,23 @@
         ? 'Respond strictly in clear, rigorous, zero-fluff English.'
         : 'Respond strictly in crisp, detailed Cantonese / Traditional Chinese (廣東話 / 繁體中文), keeping technical/financial English terms where natural.';
 
-      const promptText = `You are the "No Bullshit Filter" AI. Strip away sponsors, intros, clickbait, anecdotes, and filler from the following YouTube video and extract only pure, high-signal substance.
+      const promptText = `You are the "No Bullshit Filter" AI. Strip away sponsors, course promotions, account-opening ads, intros, clickbait, anecdotes, travel stories, and filler from the following YouTube video and extract only pure, high-signal substance.
 
 Video URL: ${url}
-${transcript ? `Transcript / Notes:\n${transcript}` : 'No transcript provided. Analyze based on the video URL context and clearly extract core substantive points.'}
+${transcript ? `Transcript / Notes:\n${transcript}` : 'No transcript provided. Analyze based on the video URL context and clearly extract core substantive points. Mark anything you cannot verify from the video itself as uncertain.'}
 
 ${langInstruction}
 
-Return a valid JSON object matching the schema below. Each takeaway MUST have a clear title and 2-4 substantive sentences with concrete facts, numbers, examples, and reasoning (not a vague 1-liner).`;
+STRICT RULES:
+1. TAKEAWAYS COUNT: Produce 6-8 detailed takeaways for a long video (30+ minutes); fewer only if the video is genuinely short or thin. Cover different layers without repeating yourself: overall market direction, sectors/themes, positioning/deployment, risks, and specific stocks or levels mentioned. Each takeaway MUST have a timestamp, a clear title, and 2-4 substantive sentences with concrete facts, numbers, examples, and reasoning (not a vague 1-liner).
+2. PRESERVE EVERY KEY NUMBER: Keep all index ranges, support/resistance levels, turnover figures, percentages, prices, and stock tickers/codes exactly as stated. NEVER replace a concrete number with vague wording like "a key level" or "an important resistance" — if the speaker said 23,000, write 23,000.
+3. UNCERTAINTY: Auto-generated transcripts contain many errors. If a number, ticker, stock name, or technical term is unclear in the transcript, mark it as uncertain (in Cantonese output: 「（字幕不清，約數）」; in English: "(transcript unclear, approx.)"). NEVER invent or complete details the transcript does not clearly state — do not add specifics like "14-day RSI" or a named stock unless the transcript clearly says so.
+4. TITLE vs CONTENT: List the main topics promised by the video title/description. For each, set covered=true only if the video actually discusses it in substance; if it is only a headline claim with no real discussion, set covered=false and note that briefly. Never present a title claim as a conclusion of the video.
+5. VERIFIABLE CLAIMS: Turn the speaker's main judgements/predictions into verifiable claims. For each, state the claim (with its timestamp and any price level) and how to verify it later with observable market data (e.g. index closing level, turnover, sector relative performance, whether a level is broken and held). This is for later review of whether the speaker was right or wrong.
+6. SKIP LIST: Be complete. List every filtered segment with its timestamp: course promotions, account-opening ads, sponsor reads, chit-chat, travel/food stories, giveaways, and repeated filler.
+7. Attribution: Attribute views to the speaker ("the speaker believes..."), do not present opinions as established facts, and do not add your own investment advice.
+
+Return a valid JSON object matching the schema below.`;
 
       const payload = {
         contents: [
@@ -923,6 +1002,30 @@ Return a valid JSON object matching the schema below. Each takeaway MUST have a 
                   required: ['title', 'content']
                 }
               },
+              titleVsContent: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    topic: { type: 'STRING' },
+                    covered: { type: 'BOOLEAN' },
+                    note: { type: 'STRING' }
+                  },
+                  required: ['topic', 'covered']
+                }
+              },
+              verifiableClaims: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    timestamp: { type: 'STRING' },
+                    claim: { type: 'STRING' },
+                    howToVerify: { type: 'STRING' }
+                  },
+                  required: ['claim', 'howToVerify']
+                }
+              },
               skipList: {
                 type: 'ARRAY',
                 items: {
@@ -935,7 +1038,7 @@ Return a valid JSON object matching the schema below. Each takeaway MUST have a 
                 }
               }
             },
-            required: ['title', 'tldr', 'takeaways', 'skipList']
+            required: ['title', 'tldr', 'takeaways', 'titleVsContent', 'verifiableClaims', 'skipList']
           }
         }
       };
@@ -1043,6 +1146,14 @@ Return a valid JSON object matching the schema below. Each takeaway MUST have a 
             content: '快手被抖音全面壓制難以突圍；百度錯失多個互聯網與 AI 浪潮且內部缺乏統一方向，兩者長線均無投資價值。中概股首選亞朵 (ATAT)，憑藉獨特體驗感及零售業務（如枕頭）跑出，內地市佔率僅約 3-4%，仍有龐大增長空間。'
           }
         ],
+        titleVsContent: [
+          { topic: '港股明年仍捱打、四大負面因素', covered: true, note: '片入面有詳細拆解。' },
+          { topic: 'LYV DIS 個股推介', covered: true, note: '尾段有講，惟反壟斷風險只輕輕帶過。' }
+        ],
+        verifiableClaims: [
+          { timestamp: '03:54', claim: '明年恒指區間下移至 18,000 至 26,000 點。', howToVerify: '用明年恒指實際高低位同收市位檢驗有冇跌穿 18,000 或升穿 26,000。' },
+          { timestamp: '37:07', claim: 'AI 硬件周期已經見頂，Nvidia 上游增長放緩會令供應鏈砍單。', howToVerify: '睇 Nvidia 之後季度收入增長同供應鏈股份盈利有冇下修。' }
+        ],
         skipList: [
           { timestamp: '00:00 - 01:22', reason: '開場寒暄、聖誕假期閒聊及讀出即市報價。' },
           { timestamp: '05:28 - 07:55', reason: '嘉賓分享廣州糖水舖生意及帶家人去上海外灘食飯的個人經歷。' },
@@ -1069,6 +1180,12 @@ Return a valid JSON object matching the schema below. Each takeaway MUST have a 
         '',
         '## Detailed Core Takeaways',
         ...(d.takeaways || []).map(t => `- **[${t.timestamp || '重點'}] ${t.title}**：${t.content}`),
+        '',
+        '## Title vs Content · 標題 vs 內容',
+        ...(d.titleVsContent || []).map(t => `- ${t.covered ? '✅ 有展開' : '⚠️ 只係標題'} **${t.topic}**${t.note ? ` — ${t.note}` : ''}`),
+        '',
+        '## Verifiable Claims · 可驗證判斷',
+        ...(d.verifiableClaims || []).map(c => `- **[${c.timestamp || '判斷'}] ${c.claim}**\n  - 點檢驗：${c.howToVerify}`),
         '',
         '## Skip List',
         ...(d.skipList || []).map(s => `- ${s.timestamp ? `\`${s.timestamp}\` ` : ''}${s.reason}`)
@@ -1117,6 +1234,28 @@ Return a valid JSON object matching the schema below. Each takeaway MUST have a 
         `;
         pdfTakeaways.appendChild(div);
       });
+
+      const pdfTitleVsContentWrap = document.getElementById('pdf-titlevscontent-wrap');
+      const pdfTitleVsContent = document.getElementById('pdf-titlevscontent');
+      pdfTitleVsContent.innerHTML = '';
+      (d.titleVsContent || []).forEach(item => {
+        const li = document.createElement('li');
+        li.style.marginBottom = '4px';
+        li.textContent = `${item.covered ? '✅ 有展開' : '⚠️ 只係標題'} ${item.topic || ''}${item.note ? ` — ${item.note}` : ''}`;
+        pdfTitleVsContent.appendChild(li);
+      });
+      pdfTitleVsContentWrap.style.display = (d.titleVsContent || []).length ? '' : 'none';
+
+      const pdfClaimsWrap = document.getElementById('pdf-claims-wrap');
+      const pdfClaims = document.getElementById('pdf-claims');
+      pdfClaims.innerHTML = '';
+      (d.verifiableClaims || []).forEach(item => {
+        const li = document.createElement('li');
+        li.style.marginBottom = '4px';
+        li.textContent = `${item.timestamp ? `[${item.timestamp}] ` : ''}${item.claim || ''}${item.howToVerify ? `（點檢驗：${item.howToVerify}）` : ''}`;
+        pdfClaims.appendChild(li);
+      });
+      pdfClaimsWrap.style.display = (d.verifiableClaims || []).length ? '' : 'none';
 
       const pdfSkiplist = document.getElementById('pdf-skiplist');
       pdfSkiplist.innerHTML = '';
