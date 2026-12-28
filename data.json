@@ -49,6 +49,11 @@
   ],
   "us_news_open": [
     {
+      "name": "2026-12-28-美股開市前頭條",
+      "file": "2026-12-28-美股開市前頭條.html",
+      "path": "us-stocks/news/open/2026-12-28-美股開市前頭條.html"
+    },
+    {
       "name": "2026-12-25-美股休市通知",
       "file": "2026-12-25-美股休市通知.html",
       "path": "us-stocks/news/open/2026-12-25-美股休市通知.html"
