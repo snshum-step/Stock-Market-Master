@@ -31,7 +31,26 @@
     .audio-box { margin: auto; text-align: center; padding: 40px; max-width: 500px; }
     .audio-box h2 { margin-bottom: 20px; font-size: 1.2rem; }
     audio { width: 100%; }
-    @media (max-width: 768px) { .main { flex-direction: column; } .sidebar { width: 100%; height: 35vh; border-right: none; border-bottom: 1px solid var(--border); } }
+    .mobile-bar { display: none; }
+    @media (max-width: 768px) {
+      header { padding: 0 8px; gap: 8px; }
+      .brand { font-size: 0.95rem; white-space: nowrap; flex-shrink: 0; }
+      nav { overflow-x: auto; flex: 1; scrollbar-width: none; }
+      nav::-webkit-scrollbar { display: none; }
+      nav button { white-space: nowrap; flex-shrink: 0; padding: 8px 10px; font-size: 0.9rem; }
+      .sub-nav { padding: 8px 10px; overflow-x: auto; scrollbar-width: none; }
+      .sub-nav::-webkit-scrollbar { display: none; }
+      .sub-nav button { white-space: nowrap; flex-shrink: 0; }
+      .main { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar-header { display: none; }
+      .mobile-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+      .mobile-current { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; font-weight: 600; color: var(--primary); }
+      .mobile-toggle { flex-shrink: 0; background: #0d9488; color: #fff; border: none; padding: 7px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+      .file-list { display: none; }
+      .sidebar.open .file-list { display: block; max-height: 42vh; overflow-y: auto; }
+      .viewer { flex: 1; min-height: 0; }
+    }
   </style>
 </head>
 <body>
@@ -49,7 +68,11 @@
   <div class="sub-nav" id="sub-tabs" style="display: none;"></div>
 
   <div class="main">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <div class="mobile-bar">
+        <span class="mobile-current" id="mobile-current">載入中...</span>
+        <button class="mobile-toggle" id="mobile-toggle" onclick="toggleList()">揀日期 ▾</button>
+      </div>
       <div class="sidebar-header" id="list-title">美股導航報告列表</div>
       <div class="file-list" id="file-list"></div>
     </aside>
@@ -124,6 +147,7 @@
       const listEl = document.getElementById('file-list');
       const items = db[key] || [];
       if (items.length === 0) {
+        document.getElementById('mobile-current').textContent = '暫無檔案';
         listEl.innerHTML = '<div style="padding:16px;color:#94a3b8;font-size:0.85rem;">暫無檔案，等待 AI Agent 上傳...</div>';
         document.getElementById('viewer').innerHTML = '<div class="empty-state">此分類目前沒有檔案<br><small>AI Agent 上傳檔案後將自動顯示於此</small></div>';
         return;
@@ -140,9 +164,22 @@
       openFile(items[0].path, firstLabel, listEl.firstChild);
     }
 
+    function toggleList() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('open');
+      document.getElementById('mobile-toggle').textContent = sb.classList.contains('open') ? '收起 ▴' : '揀日期 ▾';
+    }
+
+    function closeList() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('mobile-toggle').textContent = '揀日期 ▾';
+    }
+
     function openFile(path, name, el) {
       document.querySelectorAll('.file-item').forEach(i => i.classList.remove('active'));
       if (el) el.classList.add('active');
+      document.getElementById('mobile-current').textContent = name;
+      closeList();
       const viewer = document.getElementById('viewer');
       const lower = path.toLowerCase();
       if (lower.endsWith('.mp3') || lower.endsWith('.m4a') || lower.endsWith('.wav')) {
