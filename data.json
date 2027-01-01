@@ -102,6 +102,11 @@
   ],
   "hk_strategy": [
     {
+      "name": "2027-01-01-港股策略(weekly)",
+      "file": "2027-01-01-港股策略(weekly).html",
+      "path": "hk-stocks/strategy/2027-01-01-港股策略(weekly).html"
+    },
+    {
       "name": "2026-12-30-港股策略(weekly)",
       "file": "2026-12-30-港股策略(weekly).html",
       "path": "hk-stocks/strategy/2026-12-30-港股策略(weekly).html"
