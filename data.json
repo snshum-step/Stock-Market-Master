@@ -189,6 +189,11 @@
   "us_strategy": [],
   "us_podcast": [
     {
+      "name": "2027-01-02-美股投資深入研究-earnings-multiple",
+      "file": "2027-01-02-美股投資深入研究-earnings-multiple.html",
+      "path": "us-stocks/podcast/2027-01-02-美股投資深入研究-earnings-multiple.html"
+    },
+    {
       "name": "2026-12-30-美股投資深入研究-yield-valuation",
       "file": "2026-12-30-美股投資深入研究-yield-valuation.html",
       "path": "us-stocks/podcast/2026-12-30-美股投資深入研究-yield-valuation.html"
@@ -212,6 +217,11 @@
     }
   ],
   "daily_briefing": [
+    {
+      "name": "2027-01-02-每日早報",
+      "file": "2027-01-02-每日早報.html",
+      "path": "briefing/2027-01-02-每日早報.html"
+    },
     {
       "name": "2027-01-01-每日早報",
       "file": "2027-01-01-每日早報.html",
